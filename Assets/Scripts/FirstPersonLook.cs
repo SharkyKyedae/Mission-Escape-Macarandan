@@ -3,34 +3,35 @@ using UnityEngine;
 
 public class FirstPersonLook : MonoBehaviour
 {
-    public float mouseSensitivity = 150f;
     public Transform playerBody;
+    public float mouseSensitivity = 100f;
 
     private float xRotation = 0f;
 
     void Start()
     {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (playerBody == null)
+        {
+            playerBody = transform.parent;
+        }
     }
 
     void Update()
     {
-        float mouseX = Input.GetAxisRaw("Mouse X");
-        float mouseY = Input.GetAxisRaw("Mouse Y");
+        if (Time.timeScale == 0f)
+            return;
 
-        // Ignore tiny unwanted mouse movements
-        if (Mathf.Abs(mouseX) < 0.01f) mouseX = 0f;
-        if (Mathf.Abs(mouseY) < 0.01f) mouseY = 0f;
-
-        mouseX *= mouseSensitivity * Time.deltaTime;
-        mouseY *= mouseSensitivity * Time.deltaTime;
+        float mouseX = Input.GetAxisRaw("Mouse X") * mouseSensitivity * Time.deltaTime;
+        float mouseY = Input.GetAxisRaw("Mouse Y") * mouseSensitivity * Time.deltaTime;
 
         xRotation -= mouseY;
-        xRotation = Mathf.Clamp(xRotation, -80f, 80f);
+        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
 
         transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
 
-        playerBody.Rotate(Vector3.up * mouseX);
+        if (playerBody != null)
+        {
+            playerBody.Rotate(Vector3.up * mouseX);
+        }
     }
 }
